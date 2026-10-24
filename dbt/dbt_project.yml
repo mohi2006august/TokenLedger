@@ -1,0 +1,23 @@
+name: 'tokenledger_marts'
+version: '1.0.0'
+config-version: 2
+
+profile: 'tokenledger'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  tokenledger_marts:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

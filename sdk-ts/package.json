@@ -1,0 +1,24 @@
+{
+  "name": "@tokenledger/sdk",
+  "version": "0.1.0",
+  "description": "FinOps for AI startups that attributes LLM token spend per feature and per customer",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "keywords": [
+    "finops",
+    "llm",
+    "token",
+    "margin",
+    "cogs",
+    "openai",
+    "anthropic"
+  ],
+  "author": "TokenLedger Team",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

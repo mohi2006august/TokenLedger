@@ -1,0 +1,94 @@
+# TokenLedger Pricing Catalog
+# Token rates are in USD per 1,000,000 tokens ($/M tokens)
+# Price changes are versioned by valid_from (ISO date / datetime)
+
+providers:
+  openai:
+    gpt-4o:
+      - valid_from: "2024-05-13"
+        input: 5.00
+        output: 15.00
+        cache_read: 2.50
+        cache_write: 5.00
+      - valid_from: "2024-08-01"
+        input: 2.50
+        output: 10.00
+        cache_read: 1.25
+        cache_write: 2.50
+    gpt-4o-mini:
+      - valid_from: "2024-07-18"
+        input: 0.150
+        output: 0.600
+        cache_read: 0.075
+        cache_write: 0.150
+    o1-preview:
+      - valid_from: "2024-09-12"
+        input: 15.00
+        output: 60.00
+        cache_read: 7.50
+        cache_write: 15.00
+    o1-mini:
+      - valid_from: "2024-09-12"
+        input: 3.00
+        output: 12.00
+        cache_read: 1.50
+        cache_write: 3.00
+    gpt-4-turbo:
+      - valid_from: "2023-11-06"
+        input: 10.00
+        output: 30.00
+        cache_read: 10.00
+        cache_write: 10.00
+
+  anthropic:
+    claude-3-5-sonnet:
+      - valid_from: "2024-06-20"
+        input: 3.00
+        output: 15.00
+        cache_read: 0.30
+        cache_write: 3.75
+      - valid_from: "2024-10-22"
+        input: 3.00
+        output: 15.00
+        cache_read: 0.30
+        cache_write: 3.75
+    claude-3-5-haiku:
+      - valid_from: "2024-11-04"
+        input: 1.00
+        output: 5.00
+        cache_read: 0.10
+        cache_write: 1.25
+    claude-3-opus:
+      - valid_from: "2024-02-29"
+        input: 15.00
+        output: 75.00
+        cache_read: 1.50
+        cache_write: 18.75
+
+  google:
+    gemini-1.5-pro:
+      - valid_from: "2024-05-14"
+        input: 3.50
+        output: 10.50
+        cache_read: 0.875
+        cache_write: 3.50
+    gemini-1.5-flash:
+      - valid_from: "2024-05-14"
+        input: 0.075
+        output: 0.30
+        cache_read: 0.01875
+        cache_write: 0.075
+
+  deepseek:
+    deepseek-chat:
+      - valid_from: "2024-12-01"
+        input: 0.14
+        output: 0.28
+        cache_read: 0.014
+        cache_write: 0.14
+    deepseek-reasoner:
+      - valid_from: "2025-01-20"
+        input: 0.55
+        output: 2.19
+        cache_read: 0.14
+        cache_write: 0.55
