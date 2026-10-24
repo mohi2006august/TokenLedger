@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+dist/
+build/
+*.egg-info/
+
+# Next.js
+.next/
+out/
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.log
+
+# Data / SQLite / DuckDB local files
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+*.db
+local_data/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
