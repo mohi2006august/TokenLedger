@@ -171,14 +171,17 @@ await flush();
 
 ## Documentation
 
-| Document | Purpose |
-|---|---|
-| [PRD.md](PRD.md) | Product Requirements, User Personas, Goals, Functional Requirements (FR-01 to FR-07) |
-| [TECHNICAL.md](TECHNICAL.md) | Technical Architecture, Data Models, API Surface & Core Algorithms |
-| [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) | Component Diagram, Request Flow, Deployment & Observability |
-| [DESIGN.md](DESIGN.md) | Design System, Visual Tokens, Colors (`#D946EF`), Primary Wireframe |
-| [BRAIN.md](BRAIN.md) | Concept Primers (LLMs, Tokenization, KV-Caches, Burn Rate, CAC) & Decision Log |
-| [CLAUDE.md](CLAUDE.md) | Instructions and Conventions for AI Coding Assistants |
+All specifications, architectural blueprints, product requirements, and visual guidelines are consolidated into the documentation package:
+
+📄 **[TokenLedger_Documentation.docx](TokenLedger_Documentation.docx)**
+
+### Consolidated Sections Included:
+- **Product Requirements (PRD)**: Problem statement, user personas, success metrics, and functional requirements (`FR-01` to `FR-07`).
+- **System Architecture**: High-level data flows, ClickHouse/SQLite topology, failure modes, and observability.
+- **Technical Specification**: Technology stack, high-precision `Decimal` financial models, and savings simulation algorithms.
+- **Design Document**: Design principles, UI wireframes, visual design tokens (`#D946EF` accent, dark `#0F1117`), and WCAG 2.2 accessibility.
+- **Concept Primers & Brain**: Deep-dives into LLM token economics, subword fertility, KV-prompt caching discounts, burn rate calculations, and AI-adjusted CAC payback.
+- **Assistant Guidance**: Architectural invariants and coding conventions.
 
 ---
 
