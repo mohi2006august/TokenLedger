@@ -306,3 +306,33 @@ providers:
         &self.providers
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    #[test]
+    fn test_default_catalog_pricing() {
+        let catalog = PricingCatalog::new();
+        let ts = Utc.with_ymd_and_hms(2024, 10, 1, 0, 0, 0).unwrap();
+
+        // 1M input tokens on gpt-4o should be $2.50
+        let cost = catalog.calculate_cost("openai", "gpt-4o", 1_000_000, 1_000_000, 0, 0, ts);
+        assert_eq!(cost.input_cost, Decimal::from_str("2.50").unwrap());
+        assert_eq!(cost.output_cost, Decimal::from_str("10.00").unwrap());
+        assert_eq!(cost.total_cost, Decimal::from_str("12.50").unwrap());
+    }
+
+    #[test]
+    fn test_prompt_caching_discount() {
+        let catalog = PricingCatalog::new();
+        let ts = Utc.with_ymd_and_hms(2024, 10, 1, 0, 0, 0).unwrap();
+
+        // Claude 3.5 Sonnet cache read is $0.30 per 1M (90% discount)
+        let cost = catalog.calculate_cost("anthropic", "claude-3-5-sonnet", 0, 0, 1_000_000, 0, ts);
+        assert_eq!(cost.cache_read_cost, Decimal::from_str("0.30").unwrap());
+        assert_eq!(cost.total_cost, Decimal::from_str("0.30").unwrap());
+    }
+}
+

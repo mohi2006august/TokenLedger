@@ -16,3 +16,4 @@ COPY pricing /app/pricing
 
 EXPOSE 8000
 CMD ["/app/tokenledger-backend"]
+
