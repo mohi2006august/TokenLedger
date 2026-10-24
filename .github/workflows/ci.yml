@@ -26,7 +26,7 @@ jobs:
       - name: Rust Cache
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: backend -> target
+          workspaces: backend
 
       - name: Check code formatting
         run: cd backend && cargo fmt --all -- --check

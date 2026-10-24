@@ -47,7 +47,7 @@ pub struct CustomerBilling {
     pub customer_name: String,
     pub plan: String,
     pub monthly_revenue: Decimal,
-    pub status: String, // "active", "trial", "churned"
+    pub status: String,       // "active", "trial", "churned"
     pub cohort_month: String, // "YYYY-MM"
 }
 

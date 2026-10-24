@@ -29,7 +29,9 @@ impl OptimizerEngine {
             let cost = e.cost_usd.unwrap_or(Decimal::ZERO);
             match e.feature.as_str() {
                 "chat" => {
-                    chat_input_cost += (Decimal::from(e.input_tokens) * Decimal::from_str("2.50").unwrap()) / Decimal::from(1000000);
+                    chat_input_cost += (Decimal::from(e.input_tokens)
+                        * Decimal::from_str("2.50").unwrap())
+                        / Decimal::from(1000000);
                 }
                 "summaries" => summaries_cost += cost,
                 "report_generation" => report_cost += cost,
@@ -213,7 +215,10 @@ impl OptimizerEngine {
             let mut overage_rev = Decimal::ZERO;
             let mut overage_custs = 0;
 
-            for m in margins.iter().filter(|m| m.plan.eq_ignore_ascii_case(&plan_spec.plan_name)) {
+            for m in margins
+                .iter()
+                .filter(|m| m.plan.eq_ignore_ascii_case(&plan_spec.plan_name))
+            {
                 cust_count += 1;
                 curr_mrr += m.monthly_revenue;
                 inf_cost += m.inference_cost;
@@ -221,7 +226,9 @@ impl OptimizerEngine {
                 // Check overage
                 if plan_spec.token_allowance > 0 && m.total_tokens > plan_spec.token_allowance {
                     let excess_tokens = m.total_tokens - plan_spec.token_allowance;
-                    let overage_fee = (Decimal::from(excess_tokens) * plan_spec.overage_rate_per_million) / million;
+                    let overage_fee = (Decimal::from(excess_tokens)
+                        * plan_spec.overage_rate_per_million)
+                        / million;
                     overage_rev += overage_fee;
                     overage_custs += 1;
                 }
@@ -261,13 +268,16 @@ impl OptimizerEngine {
         }
 
         let curr_blended_margin = if total_current_rev > Decimal::ZERO {
-            (((total_current_rev - total_inference_cost) / total_current_rev) * Decimal::from(100)).round_dp(2)
+            (((total_current_rev - total_inference_cost) / total_current_rev) * Decimal::from(100))
+                .round_dp(2)
         } else {
             Decimal::ZERO
         };
 
         let proj_blended_margin = if total_projected_rev > Decimal::ZERO {
-            (((total_projected_rev - total_inference_cost) / total_projected_rev) * Decimal::from(100)).round_dp(2)
+            (((total_projected_rev - total_inference_cost) / total_projected_rev)
+                * Decimal::from(100))
+            .round_dp(2)
         } else {
             Decimal::ZERO
         };

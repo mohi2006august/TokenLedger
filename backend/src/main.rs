@@ -33,7 +33,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let catalog = Arc::new(pricing::PricingCatalog::new());
 
     // Storage engine
-    let db_path = std::env::var("DATABASE_PATH").unwrap_or_else(|_| "local_data/tokenledger.db".to_string());
+    let db_path =
+        std::env::var("DATABASE_PATH").unwrap_or_else(|_| "local_data/tokenledger.db".to_string());
     let store = Arc::new(store::StorageEngine::new(catalog.clone(), &db_path));
 
     // Seed demo data if database is empty
@@ -62,13 +63,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/health", get(routes::health_handler))
         .route("/v1/health", get(routes::health_handler))
         .route("/v1/summary", get(routes::summary_handler))
-        .route("/v1/events", post(routes::ingest_events_handler).get(routes::get_events_handler))
+        .route(
+            "/v1/events",
+            post(routes::ingest_events_handler).get(routes::get_events_handler),
+        )
         .route("/v1/margins", get(routes::margins_handler))
         .route("/v1/features", get(routes::features_handler))
         .route("/v1/burn", get(routes::burn_handler))
         .route("/v1/cac", get(routes::cac_handler))
-        .route("/v1/optimizer/simulate", post(routes::optimizer_simulate_handler))
-        .route("/v1/pricing/simulate", post(routes::pricing_simulate_handler))
+        .route(
+            "/v1/optimizer/simulate",
+            post(routes::optimizer_simulate_handler),
+        )
+        .route(
+            "/v1/pricing/simulate",
+            post(routes::pricing_simulate_handler),
+        )
         .route("/v1/pricing", get(routes::pricing_catalog_handler))
         .route("/v1/seed", post(routes::seed_handler))
         .layer(cors)

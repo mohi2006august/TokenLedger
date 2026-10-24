@@ -100,7 +100,9 @@ pub async fn pricing_simulate_handler(
 }
 
 // GET /v1/pricing - Pricing Catalog
-pub async fn pricing_catalog_handler(State(state): State<Arc<AppState>>) -> Json<serde_json::Value> {
+pub async fn pricing_catalog_handler(
+    State(state): State<Arc<AppState>>,
+) -> Json<serde_json::Value> {
     let map = state.catalog.get_catalog_map();
     Json(serde_json::to_value(map).unwrap_or_default())
 }

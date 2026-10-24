@@ -244,7 +244,12 @@ impl StorageEngine {
         }
     }
 
-    pub fn get_recent_events(&self, limit: usize, customer_id: Option<&str>, feature: Option<&str>) -> Vec<UsageEvent> {
+    pub fn get_recent_events(
+        &self,
+        limit: usize,
+        customer_id: Option<&str>,
+        feature: Option<&str>,
+    ) -> Vec<UsageEvent> {
         let evts = self.events.read();
         let iter = evts.iter().rev();
 
@@ -282,20 +287,26 @@ impl StorageEngine {
 
         for ev in events.iter() {
             let cost = ev.cost_usd.unwrap_or(Decimal::ZERO);
-            let tokens = ev.input_tokens + ev.output_tokens + ev.cache_read_tokens + ev.cache_write_tokens;
+            let tokens =
+                ev.input_tokens + ev.output_tokens + ev.cache_read_tokens + ev.cache_write_tokens;
 
-            let entry = agg_map.entry(ev.customer_id.clone()).or_insert_with(|| Agg {
-                cost: Decimal::ZERO,
-                requests: 0,
-                tokens: 0,
-                features: HashMap::new(),
-            });
+            let entry = agg_map
+                .entry(ev.customer_id.clone())
+                .or_insert_with(|| Agg {
+                    cost: Decimal::ZERO,
+                    requests: 0,
+                    tokens: 0,
+                    features: HashMap::new(),
+                });
 
             entry.cost += cost;
             entry.requests += 1;
             entry.tokens += tokens;
 
-            let f_entry = entry.features.entry(ev.feature.clone()).or_insert((Decimal::ZERO, 0, 0));
+            let f_entry = entry
+                .features
+                .entry(ev.feature.clone())
+                .or_insert((Decimal::ZERO, 0, 0));
             f_entry.0 += cost;
             f_entry.1 += 1;
             f_entry.2 += tokens;
@@ -313,8 +324,12 @@ impl StorageEngine {
 
         for cid in all_ids {
             let billing = customers.get(&cid);
-            let cust_name = billing.map(|b| b.customer_name.clone()).unwrap_or_else(|| cid.clone());
-            let plan = billing.map(|b| b.plan.clone()).unwrap_or_else(|| "custom".to_string());
+            let cust_name = billing
+                .map(|b| b.customer_name.clone())
+                .unwrap_or_else(|| cid.clone());
+            let plan = billing
+                .map(|b| b.plan.clone())
+                .unwrap_or_else(|| "custom".to_string());
             let revenue = billing.map(|b| b.monthly_revenue).unwrap_or(Decimal::ZERO);
 
             let agg = agg_map.get(&cid);
@@ -341,7 +356,7 @@ impl StorageEngine {
                         tokens: *f_tok,
                     });
                 }
-                top_features.sort_by(|a, b| b.cost_usd.cmp(&a.cost_usd));
+                top_features.sort_by_key(|a| std::cmp::Reverse(a.cost_usd));
             }
 
             let is_negative = gross_margin < Decimal::ZERO;
@@ -362,7 +377,7 @@ impl StorageEngine {
         }
 
         // Sort descending by inference cost (or unprofitable first)
-        results.sort_by(|a, b| b.inference_cost.cmp(&a.inference_cost));
+        results.sort_by_key(|a| std::cmp::Reverse(a.inference_cost));
         results
     }
 
@@ -403,7 +418,8 @@ impl StorageEngine {
             entry.out_tokens += ev.output_tokens;
             entry.cr_tokens += ev.cache_read_tokens;
             entry.cw_tokens += ev.cache_write_tokens;
-            entry.tokens += ev.input_tokens + ev.output_tokens + ev.cache_read_tokens + ev.cache_write_tokens;
+            entry.tokens +=
+                ev.input_tokens + ev.output_tokens + ev.cache_read_tokens + ev.cache_write_tokens;
             entry.requests += 1;
             entry.total_latency += ev.latency_ms as u64;
         }
@@ -443,7 +459,7 @@ impl StorageEngine {
             });
         }
 
-        list.sort_by(|a, b| b.total_cost.cmp(&a.total_cost));
+        list.sort_by_key(|a| std::cmp::Reverse(a.total_cost));
         list
     }
 
@@ -499,8 +515,11 @@ impl StorageEngine {
                 monthly_growth_rate_pct: Decimal::from(10),
                 ai_cogs_month_3: (total_ai_cogs * Decimal::from_str("1.331").unwrap()).round_dp(2),
                 ai_cogs_month_6: (total_ai_cogs * Decimal::from_str("1.771").unwrap()).round_dp(2),
-                projected_net_burn_6m: (net_burn + (total_ai_cogs * Decimal::from_str("0.771").unwrap())).round_dp(2),
-                runway_months: (cash_balance / (net_burn + Decimal::from_str("15000").unwrap())).round_dp(1),
+                projected_net_burn_6m: (net_burn
+                    + (total_ai_cogs * Decimal::from_str("0.771").unwrap()))
+                .round_dp(2),
+                runway_months: (cash_balance / (net_burn + Decimal::from_str("15000").unwrap()))
+                    .round_dp(1),
                 runway_delta_months: Decimal::from_str("-0.6").unwrap(),
             },
             RunwayScenario {
@@ -508,8 +527,11 @@ impl StorageEngine {
                 monthly_growth_rate_pct: Decimal::from(25),
                 ai_cogs_month_3: (total_ai_cogs * Decimal::from_str("1.953").unwrap()).round_dp(2),
                 ai_cogs_month_6: (total_ai_cogs * Decimal::from_str("3.814").unwrap()).round_dp(2),
-                projected_net_burn_6m: (net_burn + (total_ai_cogs * Decimal::from_str("2.814").unwrap())).round_dp(2),
-                runway_months: (cash_balance / (net_burn + Decimal::from_str("38000").unwrap())).round_dp(1),
+                projected_net_burn_6m: (net_burn
+                    + (total_ai_cogs * Decimal::from_str("2.814").unwrap()))
+                .round_dp(2),
+                runway_months: (cash_balance / (net_burn + Decimal::from_str("38000").unwrap()))
+                    .round_dp(1),
                 runway_delta_months: Decimal::from_str("-1.4").unwrap(),
             },
             RunwayScenario {
@@ -517,8 +539,11 @@ impl StorageEngine {
                 monthly_growth_rate_pct: Decimal::from(50),
                 ai_cogs_month_3: (total_ai_cogs * Decimal::from_str("3.375").unwrap()).round_dp(2),
                 ai_cogs_month_6: (total_ai_cogs * Decimal::from_str("11.39").unwrap()).round_dp(2),
-                projected_net_burn_6m: (net_burn + (total_ai_cogs * Decimal::from_str("10.39").unwrap())).round_dp(2),
-                runway_months: (cash_balance / (net_burn + Decimal::from_str("85000").unwrap())).round_dp(1),
+                projected_net_burn_6m: (net_burn
+                    + (total_ai_cogs * Decimal::from_str("10.39").unwrap()))
+                .round_dp(2),
+                runway_months: (cash_balance / (net_burn + Decimal::from_str("85000").unwrap()))
+                    .round_dp(1),
                 runway_delta_months: Decimal::from_str("-2.9").unwrap(),
             },
         ];
@@ -548,7 +573,9 @@ impl StorageEngine {
         let mut customer_costs: HashMap<String, Decimal> = HashMap::new();
         for ev in events.iter() {
             let cost = ev.cost_usd.unwrap_or(Decimal::ZERO);
-            *customer_costs.entry(ev.customer_id.clone()).or_insert(Decimal::ZERO) += cost;
+            *customer_costs
+                .entry(ev.customer_id.clone())
+                .or_insert(Decimal::ZERO) += cost;
         }
 
         // Cohort grouping
@@ -562,21 +589,58 @@ impl StorageEngine {
         let mut cohort_map: HashMap<String, CohortAgg> = HashMap::new();
 
         // Baseline S&M budgets per cohort month
-        cohort_map.insert("2024-07".to_string(), CohortAgg { sm_spend: Decimal::from(24000), trial_spend: Decimal::ZERO, new_paying: 0, monthly_margin: Decimal::ZERO });
-        cohort_map.insert("2024-08".to_string(), CohortAgg { sm_spend: Decimal::from(28000), trial_spend: Decimal::ZERO, new_paying: 0, monthly_margin: Decimal::ZERO });
-        cohort_map.insert("2024-09".to_string(), CohortAgg { sm_spend: Decimal::from(32000), trial_spend: Decimal::ZERO, new_paying: 0, monthly_margin: Decimal::ZERO });
-        cohort_map.insert("2024-10".to_string(), CohortAgg { sm_spend: Decimal::from(35000), trial_spend: Decimal::ZERO, new_paying: 0, monthly_margin: Decimal::ZERO });
-
-        for c in customers.values() {
-            let inf_cost = customer_costs.get(&c.customer_id).cloned().unwrap_or(Decimal::ZERO);
-            let margin = c.monthly_revenue - inf_cost;
-
-            let entry = cohort_map.entry(c.cohort_month.clone()).or_insert_with(|| CohortAgg {
-                sm_spend: Decimal::from(20000),
+        cohort_map.insert(
+            "2024-07".to_string(),
+            CohortAgg {
+                sm_spend: Decimal::from(24000),
                 trial_spend: Decimal::ZERO,
                 new_paying: 0,
                 monthly_margin: Decimal::ZERO,
-            });
+            },
+        );
+        cohort_map.insert(
+            "2024-08".to_string(),
+            CohortAgg {
+                sm_spend: Decimal::from(28000),
+                trial_spend: Decimal::ZERO,
+                new_paying: 0,
+                monthly_margin: Decimal::ZERO,
+            },
+        );
+        cohort_map.insert(
+            "2024-09".to_string(),
+            CohortAgg {
+                sm_spend: Decimal::from(32000),
+                trial_spend: Decimal::ZERO,
+                new_paying: 0,
+                monthly_margin: Decimal::ZERO,
+            },
+        );
+        cohort_map.insert(
+            "2024-10".to_string(),
+            CohortAgg {
+                sm_spend: Decimal::from(35000),
+                trial_spend: Decimal::ZERO,
+                new_paying: 0,
+                monthly_margin: Decimal::ZERO,
+            },
+        );
+
+        for c in customers.values() {
+            let inf_cost = customer_costs
+                .get(&c.customer_id)
+                .cloned()
+                .unwrap_or(Decimal::ZERO);
+            let margin = c.monthly_revenue - inf_cost;
+
+            let entry = cohort_map
+                .entry(c.cohort_month.clone())
+                .or_insert_with(|| CohortAgg {
+                    sm_spend: Decimal::from(20000),
+                    trial_spend: Decimal::ZERO,
+                    new_paying: 0,
+                    monthly_margin: Decimal::ZERO,
+                });
 
             if c.plan == "free_trial" || c.status == "trial" {
                 entry.trial_spend += inf_cost;
@@ -602,9 +666,14 @@ impl StorageEngine {
             total_paying += agg.new_paying;
             total_margin += agg.monthly_margin;
 
-            let new_pay = if agg.new_paying == 0 { 1 } else { agg.new_paying };
+            let new_pay = if agg.new_paying == 0 {
+                1
+            } else {
+                agg.new_paying
+            };
             let std_cac = (agg.sm_spend / Decimal::from(new_pay)).round_dp(2);
-            let ai_adj_cac = ((agg.sm_spend + agg.trial_spend) / Decimal::from(new_pay)).round_dp(2);
+            let ai_adj_cac =
+                ((agg.sm_spend + agg.trial_spend) / Decimal::from(new_pay)).round_dp(2);
 
             let avg_margin = if agg.new_paying > 0 {
                 (agg.monthly_margin / Decimal::from(agg.new_paying)).round_dp(2)
@@ -643,7 +712,8 @@ impl StorageEngine {
         let blended_ai_cac = ((total_sm + total_trial) / Decimal::from(pay_divisor)).round_dp(2);
 
         let cac_inflation_pct = if blended_std_cac > Decimal::ZERO {
-            (((blended_ai_cac - blended_std_cac) / blended_std_cac) * Decimal::from(100)).round_dp(1)
+            (((blended_ai_cac - blended_std_cac) / blended_std_cac) * Decimal::from(100))
+                .round_dp(1)
         } else {
             Decimal::ZERO
         };
@@ -681,8 +751,11 @@ impl StorageEngine {
 
         for e in events.iter() {
             total_requests += 1;
-            total_tokens += e.input_tokens + e.output_tokens + e.cache_read_tokens + e.cache_write_tokens;
-            if e.customer_id.eq_ignore_ascii_case("untagged") || e.feature.eq_ignore_ascii_case("untagged") {
+            total_tokens +=
+                e.input_tokens + e.output_tokens + e.cache_read_tokens + e.cache_write_tokens;
+            if e.customer_id.eq_ignore_ascii_case("untagged")
+                || e.feature.eq_ignore_ascii_case("untagged")
+            {
                 untagged_spend += e.cost_usd.unwrap_or(Decimal::ZERO);
             }
         }

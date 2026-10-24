@@ -110,7 +110,7 @@ impl PricingCatalog {
                 }
 
                 // Sort descending by valid_from for fast lookup
-                tiers.sort_by(|a, b| b.valid_from.cmp(&a.valid_from));
+                tiers.sort_by_key(|a| std::cmp::Reverse(a.valid_from));
                 model_map.insert(m_key, tiers);
             }
 
@@ -231,7 +231,7 @@ providers:
         }
 
         // 2. Global search across all providers
-        for (_prov, models) in &self.providers {
+        for models in self.providers.values() {
             if let Some(tiers) = models.get(&m_norm) {
                 return Self::find_tier_for_ts(tiers, ts);
             }
@@ -263,6 +263,7 @@ providers:
         tiers.last().cloned().unwrap()
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn calculate_cost(
         &self,
         provider: &str,
@@ -335,4 +336,3 @@ mod tests {
         assert_eq!(cost.total_cost, Decimal::from_str("0.30").unwrap());
     }
 }
-
